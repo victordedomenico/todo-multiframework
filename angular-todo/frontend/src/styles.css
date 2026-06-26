@@ -1,0 +1,5 @@
+body { background-color: #f0f4f8; }
+.navbar-brand { font-weight: 700; letter-spacing: 0.5px; }
+.card { border: none; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+.task-completed { opacity: .55; }
+.task-completed .fw-semibold { text-decoration: line-through; }

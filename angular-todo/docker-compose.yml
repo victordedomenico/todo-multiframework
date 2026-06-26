@@ -1,0 +1,36 @@
+services:
+  frontend:
+    build: ./frontend
+    container_name: angular_todo_frontend
+    ports:
+      - "8005:80"
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    container_name: angular_todo_backend
+    environment:
+      DATABASE_URL: postgresql://todo_user:todo_pass@db:5432/todo_db
+      PORT: "3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    container_name: angular_todo_db
+    environment:
+      POSTGRES_DB: todo_db
+      POSTGRES_USER: todo_user
+      POSTGRES_PASSWORD: todo_pass
+    volumes:
+      - angular_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todo_user -d todo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  angular_db_data:

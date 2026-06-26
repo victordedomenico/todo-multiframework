@@ -1,0 +1,78 @@
+@model IEnumerable<TodoTask>
+@{
+    ViewData["Title"] = "Mes tâches";
+    var done = (int)ViewBag.Done;
+    var total = (int)ViewBag.Total;
+    var progress = (int)ViewBag.Progress;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 fw-bold">Mes tâches</h1>
+    <a asp-action="New" class="btn btn-purple" style="background:#6f42c1;color:#fff;">
+        <i class="bi bi-plus-lg me-1"></i>Nouvelle tâche
+    </a>
+</div>
+
+@if (total > 0)
+{
+    <div class="card mb-4 p-3">
+        <div class="d-flex justify-content-between mb-1">
+            <small class="text-muted">@done / @total tâches terminées</small>
+            <small class="text-muted">@progress%</small>
+        </div>
+        <div class="progress" style="height:6px;">
+            <div class="progress-bar bg-success" style="width:@(progress)%"></div>
+        </div>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="card p-5 text-center text-muted">
+        <i class="bi bi-inbox fs-1 mb-3 d-block"></i>
+        <p class="mb-0">Aucune tâche pour l'instant. <a asp-action="New">Créez-en une !</a></p>
+    </div>
+}
+else
+{
+    <div class="card">
+        <ul class="list-group list-group-flush">
+            @foreach (var task in Model)
+            {
+                <li class="list-group-item py-3 px-4 @(task.Completed ? "task-completed" : "")">
+                    <div class="d-flex align-items-start gap-3">
+                        <form asp-action="Toggle" asp-route-id="@task.Id" method="post" class="mt-1">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent"
+                                    title="@(task.Completed ? "Rouvrir" : "Terminer")">
+                                <i class="bi @(task.Completed ? "bi-check-circle-fill text-success" : "bi-circle text-secondary") fs-5"></i>
+                            </button>
+                        </form>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">@task.Title</div>
+                            @if (!string.IsNullOrEmpty(task.Description))
+                            {
+                                <div class="text-muted small mt-1">@task.Description</div>
+                            }
+                            <small class="text-muted">
+                                Créée le @task.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy à HH:mm")
+                            </small>
+                        </div>
+                        <div class="d-flex gap-2 align-items-center">
+                            <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@task.Id" method="post"
+                                  onsubmit="return confirm('Supprimer cette tâche ?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+}
